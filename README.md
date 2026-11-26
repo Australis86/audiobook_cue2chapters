@@ -53,6 +53,9 @@ populate the individual tracks with metadata from the CUE sheet.
 Additionally, if the disc image already has album/disc data populated 
 by the CD ripper (e.g. CUETools, EAC, etc.), this will also be used.
 
+ID3v2.3 is used for MP3 metadata (previous versions of this script
+used the default specified ]by ffmpeg, which was ID3v2.4 at time of writing).
+
 Metadata for CUE+WAV disc images are currently not supported.
 
 

@@ -153,10 +153,13 @@ function split_cue() {
             # Note: LOG and COMMENT tags are excluded since multi-line tags break metaflac
 
             # Get any pre-existing tags (e.g. provided by cuetag)
+            # and convert tag names to uppercase for later comparison
             metaflac --no-utf8-convert --export-tags-to="$t1_data" --remove-tag=LOG --remove-tag=COMMENT "$outdir_split/01"*."$AUDIO_FORMAT"
+            sed -i -e 's/^\(.*=\)/\U\1/g' "$t1_data"
 
-            # Export album-wide tags
+            # Export album-wide tags and convert tagnames to uppercase
             metaflac --no-utf8-convert --export-tags-to="$flac_data" --remove-tag=LOG --remove-tag=COMMENT "$AUDIO_FILE"
+            sed -i -e 's/^\(.*=\)/\U\1/g' "$flac_data"
 
             # Iterate through pre-existing tags, get the tag names
             # and remove the matching lines from the album tag export
@@ -196,7 +199,7 @@ function split_cue() {
         segment_regex_scenes='^[0-9]+[[:space:]]+(.*),[[:space:]]+((Scene|Scenes)[[:space:]]+(One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|[0-9]+))'
 
         # Regex for extras such as music, behind-the-scenes and interviews
-        segment_regex_extras='^[0-9]+[[:space:]]+(Music|Interviews|Behind[[:space:]]the[[:space:]]Scenes|(.*Interview)).*(One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|[0-9]+)*'
+        segment_regex_extras='^[0-9]+[[:space:]]+(Music[[:space:]]Suite|Music|Interviews|Behind[[:space:]]the[[:space:]]Scenes|(.*Interview)).*(One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|[0-9]+)*'
 
         declare -i segment_counter=0
         segment_tracker=""
@@ -326,7 +329,7 @@ function split_cue() {
 
             # Convert to MP3
             if $VERBOSE; then echo "  $name_no_ext.mp3"; fi
-            </dev/null ffmpeg -y -loglevel error -i "$fullpath" -codec:a libmp3lame -ab ${BITRATE}k "$outdir/$name_no_ext.mp3"
+            </dev/null ffmpeg -y -loglevel error -i "$fullpath" -codec:a libmp3lame -id3v2_version 3 -ab ${BITRATE}k "$outdir/$name_no_ext.mp3"
         done
 
         # Clean up
